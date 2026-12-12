@@ -42,6 +42,7 @@ final class Bridge {
             o.put("mode", Prefs.mode(act));
             o.put("theme", Prefs.theme(act));
             o.put("fontScale", Prefs.fontScale(act));
+            o.put("view", Prefs.view(act));
             o.put("vip", Prefs.vip(act));
             JSONArray bl = Prefs.blocked(act);
             for (int i = 0; i < bl.length(); i++) {
@@ -161,6 +162,9 @@ final class Bridge {
         Prefs.setTheme(act, t);
         act.runOnUiThread(act::applyBars);
     }
+
+    @JavascriptInterface
+    public void setView(String v) { Prefs.setView(act, v); }
 
     @JavascriptInterface
     public void setFontScale(String v) { Prefs.setFontScale(act, v); }

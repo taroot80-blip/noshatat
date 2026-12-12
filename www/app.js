@@ -54,6 +54,16 @@ function stepFont(d) {
 $("#fsUp").addEventListener("click", () => stepFont(1));
 $("#fsDown").addEventListener("click", () => stepFont(-1));
 
+function applyView() {
+  const v = S.view === "merge" ? "merge" : "single";
+  $$(".vmode button").forEach(b => b.setAttribute("aria-checked", b.dataset.v === v));
+}
+$$(".vmode").forEach(el => el.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.dataset.v === S.view) return;
+  S.view = b.dataset.v; B.setView(S.view); B.haptic(); applyView(); renderFeed(true);
+  toast(S.view === "merge" ? "دمج: رسائل كل محادثة في بطاقة واحدة" : "انفراد: كل رسالة في بطاقة");
+}));
+
 function applyTheme() {
   const t = S.theme || "basma";
   document.body.dataset.theme = t;
@@ -65,7 +75,7 @@ $("#themes").addEventListener("click", e => {
 });
 
 window.onShatat = function (resumed) {
-  load(); applyTheme(); applyFont();
+  load(); applyTheme(); applyFont(); applyView();
   renderTop(); renderKey(); renderPlats();
   if (view === "plats") renderMyPlats();
   if (replyOpen) pendingFeed = true; else renderFeed();
@@ -152,7 +162,13 @@ function renderFeed(instant) {
       F.length ? "اختر «الكل» لترى كل ما وصل." : "ما يصل من منصاتك سيظهر هنا فور وصوله.", "");
     return;
   }
-  el.innerHTML = list.map(i => card(i, !instant && !firstPaint && !seen.has(i.id))).join("");
+  if (S.view === "merge") {
+    el.innerHTML = groups(list).map(g => g.length > 1
+      ? groupCard(g, !instant && !firstPaint && !seen.has(g[0].id))
+      : card(g[0], !instant && !firstPaint && !seen.has(g[0].id))).join("");
+  } else {
+    el.innerHTML = list.map(i => card(i, !instant && !firstPaint && !seen.has(i.id))).join("");
+  }
   list.forEach(i => seen.add(i.id));
   firstPaint = false;
 }
@@ -176,6 +192,39 @@ function card(i, isNew) {
   </article>`;
 }
 
+/* الدمج: رسائل المحادثة الواحدة (المنصة + الاسم) معًا، والمحادثة الأحدث أولًا */
+function groups(list) {
+  const map = new Map();
+  list.forEach(i => {
+    const k = i.pkg + "\u0001" + (i.title || i.app);
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(i);               // القائمة مرتبة من الأحدث، فأول عنصر هو الأحدث
+  });
+  return [...map.values()].map(g => g.sort((a, b) => b.time - a.time)).sort((a, b) => b[0].time - a[0].time);
+}
+const KIND = { msg: "رسالة", photo: "صورة", req: "طلب", alert: "تنبيه" };
+const opened = new Set();
+function groupCard(g, isNew) {
+  const last = g[0];
+  const unread = g.some(x => !x.read);
+  const older = g.slice(1).reverse();
+  const showAll = opened.has(last.pkg + last.title);
+  const hidden = showAll ? 0 : Math.max(0, older.length - 4);
+  const lines = older.slice(hidden).concat([last]).map(m => `
+      <li class="${m.read ? "" : "un"}">
+        <div class="lm"><time>${ago(m.time)}</time><span class="k k-${m.kind}">${KIND[m.kind] || ""}</span>${m.replied ? `<span class="ok">✓ رددت</span>` : ""}</div>
+        ${m.text ? `<p dir="auto">${esc(m.text)}</p>` : ""}
+        ${m.picture ? `<img class="pic" src="${m.picture}" alt="صورة مرفقة" loading="lazy">` : ""}
+      </li>`).join("");
+  const c = card(last, isNew);
+  return c
+    .replace('<article class="card', `<article data-ids="${g.map(x => x.id).join(",")}" class="card grp${unread ? " unread" : ""}`)
+    .replace(/<p class="txt"[\s\S]*?<\/p>\s*/, "")
+    .replace(/<img class="pic"[^>]*>\s*/, "")
+    .replace('<div class="sub">', `<div class="sub"><span class="cnt">${g.length} ${g.length <= 10 ? "رسائل" : "رسالة"}</span>`)
+    .replace('</div>\n    <div class="acts">', `${hidden ? `<button class="more" data-a="more">عرض الأقدم (${hidden})</button>` : ""}<ol class="thread">${lines}</ol></div>\n    <div class="acts">`);
+}
+
 function emptyBox(title, text, extra) {
   return `<div class="empty"><svg viewBox="0 0 72 72"><path d="M14 40h14a8 8 0 0 0 16 0h14M18 22h36l4 18v18H14V40z"/><circle cx="36" cy="10" r="2.5"/><circle cx="24" cy="13" r="1.8"/><circle cx="48" cy="13" r="1.8"/></svg>
     <b>${title}</b><span>${text}</span>${extra ? `<div>${extra}</div>` : ""}</div>`;
@@ -193,8 +242,12 @@ $("#feed").addEventListener("click", e => {
     toast(r === "ok" ? "تم" : "انتهت صلاحية هذا الزر، افتح التطبيق نفسه");
   }
   else if (a === "dismiss") {
+    const ids = (c.dataset.ids || String(id)).split(",").map(Number);
     c.classList.add("out");
-    setTimeout(() => { B.dismiss(id); F = F.filter(x => x.id !== id); renderFeed(true); renderTop(); }, 200);
+    setTimeout(() => { ids.forEach(x => B.dismiss(x)); F = F.filter(x => !ids.includes(x.id)); renderFeed(true); renderTop(); }, 200);
+  }
+  else if (a === "more") {
+    const it = F.find(x => x.id === id); if (it) { opened.add(it.pkg + it.title); renderFeed(true); }
   }
   else if (a === "reply") openReply(c, id);
   else if (a === "block") {
@@ -385,7 +438,7 @@ window.onShatat();
 function mockBridge() {
   const ic = c => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='10' fill='${c}'/></svg>`);
   const now = Date.now();
-  const st = { granted: true, mode: "gather", theme: "basma", fontScale: 1, blocked: [], vip: ["أمي"],
+  const st = { granted: true, mode: "gather", theme: "basma", fontScale: 1, blocked: [], view: "merge", vip: ["أمي"],
     platforms: [
       { pkg: "com.whatsapp", name: "واتساب", icon: ic("#25D366"), state: "on", installed: true, unread: 3 },
       { pkg: "com.instagram.android", name: "إنستغرام", icon: ic("#E1306C"), state: "on", installed: true, unread: 1 },
@@ -395,6 +448,9 @@ function mockBridge() {
     suggestions: [{ pkg: "org.telegram.messenger", name: "تليجرام", icon: ic("#29A9EB") }, { pkg: "com.twitter.android", name: "إكس", icon: ic("#111") }, { pkg: "com.facebook.katana", name: "فيسبوك", icon: ic("#1877F2") }] };
   let feed = [
     { id: 5, pkg: "com.whatsapp", app: "واتساب", title: "مجموعة عائلة المعاتيق", text: "أبو حسين: الرحلة يوم الخميس بعد صلاة العصر إن شاء الله، من يحتاج توصيلة يكتب اسمه هنا", kind: "msg", time: now - 60e3, read: false, reply: 0, actions: [{ i: 1, t: "تمييز كمقروءة" }, { i: 2, t: "كتم" }] },
+    { id: 7, pkg: "com.whatsapp", app: "واتساب", title: "مجموعة عائلة المعاتيق", text: "أم حسين: نحن جاهزون، نحتاج مقعدين", kind: "msg", time: now - 30e3, read: false, reply: 0, actions: [{ i: 1, t: "تمييز كمقروءة" }, { i: 2, t: "كتم" }] },
+    { id: 6, pkg: "com.whatsapp", app: "واتساب", title: "مجموعة عائلة المعاتيق", text: "عباس: صورة", kind: "photo", time: now - 45e3, read: false, reply: 0, actions: [],
+      picture: "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 120'><rect width='320' height='120' fill='#3a2a18'/><circle cx='160' cy='60' r='30' fill='#F2B632'/></svg>") },
     { id: 4, pkg: "com.instagram.android", app: "إنستغرام", title: "إنستغرام", text: "طلب متابعة جديد من hasan.alsammak", kind: "req", time: now - 9 * 60e3, read: false, reply: -1, actions: [{ i: 0, t: "تأكيد" }, { i: 1, t: "حذف" }] },
     { id: 3, pkg: "com.snapchat.android", app: "سناب شات", title: "عباس", text: "أرسل لك لقطة", kind: "photo", time: now - 40 * 60e3, read: false, reply: -1, actions: [],
       picture: "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 160'><defs><linearGradient id='g' x2='0' y2='1'><stop offset='0' stop-color='#3a2a18'/><stop offset='1' stop-color='#14b8a6'/></linearGradient></defs><rect width='320' height='160' fill='url(#g)'/></svg>") },
@@ -403,7 +459,7 @@ function mockBridge() {
   ];
   return {
     state: () => JSON.stringify(st), feed: () => JSON.stringify(feed), sdk: () => 35,
-    setMode: m => st.mode = m, setTheme: t => st.theme = t, setFontScale: v => st.fontScale = Number(v), setVip: j => st.vip = JSON.parse(j), haptic() {}, markRead() {}, open() {}, openAccess() {}, openAppInfo() {},
+    setMode: m => st.mode = m, setTheme: t => st.theme = t, setFontScale: v => st.fontScale = Number(v), setView: v => st.view = v, setVip: j => st.vip = JSON.parse(j), haptic() {}, markRead() {}, open() {}, openAccess() {}, openAppInfo() {},
     setPlatform(p, s) {
       const x = st.platforms.find(q => q.pkg === p);
       if (s === "remove") st.platforms = st.platforms.filter(q => q.pkg !== p);

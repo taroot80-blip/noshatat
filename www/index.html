@@ -44,12 +44,18 @@
 
     <div class="plats" id="plats"></div>
 
-    <div class="filters" id="filters" role="tablist">
-      <button class="on" data-f="all">الكل</button>
-      <button data-f="msg">رسائل</button>
-      <button data-f="photo">صور</button>
-      <button data-f="req">طلبات</button>
-      <button data-f="alert">تنبيهات</button>
+    <div class="frow">
+      <div class="filters" id="filters" role="tablist">
+        <button class="on" data-f="all">الكل</button>
+        <button data-f="msg">رسائل</button>
+        <button data-f="photo">صور</button>
+        <button data-f="req">طلبات</button>
+        <button data-f="alert">تنبيهات</button>
+      </div>
+      <div class="vmode" id="vmode" role="radiogroup" aria-label="طريقة العرض">
+        <button role="radio" data-v="single">انفراد</button>
+        <button role="radio" data-v="merge">دمج</button>
+      </div>
     </div>
 
     <div id="feed" class="feed" aria-live="polite"></div>
@@ -74,6 +80,13 @@
       <button class="theme" role="radio" data-t="basma"><span class="sw basma"><i></i><i></i><em></em></span><b>بصمتي</b></button>
       <button class="theme" role="radio" data-t="tasweeq"><span class="sw tasweeq"><i></i><i></i><em></em></span><b>تسويق</b></button>
       <button class="theme" role="radio" data-t="maktabi"><span class="sw maktabi"><i></i><i></i><em></em></span><b>المكتبية</b></button>
+    </div>
+
+    <h2 class="sec">طريقة العرض</h2>
+    <p class="lead"><b>انفراد</b> كل رسالة في بطاقة. <b>دمج</b> رسائل الشخص أو المجموعة الواحدة في بطاقة واحدة، مع وقت كل رسالة ونوعها.</p>
+    <div class="vmode wide" id="vmode2" role="radiogroup" aria-label="طريقة العرض">
+      <button role="radio" data-v="single">انفراد</button>
+      <button role="radio" data-v="merge">دمج</button>
     </div>
 
     <h2 class="sec">حجم الخط</h2>

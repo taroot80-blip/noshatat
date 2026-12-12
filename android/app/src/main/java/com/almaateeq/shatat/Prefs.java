@@ -41,6 +41,10 @@ final class Prefs {
 
     static void setTheme(Context c, String t) { sp(c).edit().putString("theme", t).apply(); }
 
+    static String view(Context c) { return sp(c).getString("view", "single"); }
+
+    static void setView(Context c, String v) { sp(c).edit().putString("view", v).apply(); }
+
     static String fontScale(Context c) { return sp(c).getString("fontScale", "1"); }
 
     static void setFontScale(Context c, String v) { sp(c).edit().putString("fontScale", v).apply(); }

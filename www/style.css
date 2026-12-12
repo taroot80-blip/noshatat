@@ -180,6 +180,8 @@ body[data-theme="maktabi"] .key-desc{color:#CBB99C}
 .pchip.on{background:var(--on-bg);border-color:var(--accent)}
 .pchip.dim{opacity:.55}
 .pchip.add{border-style:dashed;color:var(--accent)}
+.frow{display:flex;align-items:center;gap:.35rem;margin:0 0 .55rem}
+.frow .filters{flex:1;min-width:0;margin:0}
 .filters{display:flex;gap:.2rem;margin:0 0 .55rem;overflow-x:auto;scrollbar-width:none;border-radius:var(--r-s)}
 .filters button{flex:1 0 auto;height:1.95rem;padding:0 .7rem;border-radius:var(--r-s);color:var(--mute);font-weight:500;font-size:.82rem;transition:background .2s,color .2s}
 .filters button.on{background:var(--on-bg);color:var(--on-ink);font-weight:700}
@@ -322,3 +324,23 @@ body[data-theme="maktabi"] #toastAct{color:#E6D5B3}
 .fsrow button:active{transform:scale(.95)}
 .fsrow output{flex:1;text-align:center;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;background:var(--card);border:1px solid var(--card-bd);border-radius:var(--r);height:2.75rem;display:grid;place-items:center}
 body[data-theme="maktabi"] .fsrow output,body[data-theme="maktabi"] .fsrow button{background:#F1E6CF;color:#2A1F16;border-color:#CDB58C}
+
+/* طريقة العرض: انفراد / دمج */
+.vmode{display:flex;flex-shrink:0;border-radius:var(--r-s);background:var(--track);border:1px solid var(--card-bd);overflow:hidden}
+.vmode button{height:1.95rem;padding:0 .55rem;font-size:.76rem;font-weight:500;color:var(--mute);transition:background .2s,color .2s}
+.vmode button[aria-checked="true"]{background:var(--knob);color:var(--knob-ink);font-weight:700}
+.vmode.wide button{flex:1;height:2.6rem;font-size:.9rem}
+/* بطاقة المحادثة المدمجة */
+.card .cnt{font-size:.68rem;font-weight:700;padding:0 .45rem;border-radius:999px;background:var(--on-bg);color:var(--on-ink)}
+.thread{list-style:none;margin:.35rem 0 0;padding:0;display:flex;flex-direction:column;gap:.3rem;border-inline-start:2px solid var(--card-bd);padding-inline-start:.55rem}
+.thread li{position:relative}
+.thread li::before{content:"";position:absolute;inset-inline-start:calc(-.55rem - 5px);top:.45rem;width:8px;height:8px;border-radius:50%;background:var(--card-bd)}
+.thread li.un::before{background:var(--accent);box-shadow:0 0 .4rem var(--accent)}
+.thread .lm{display:flex;align-items:center;gap:.35rem;font-size:.68rem;color:var(--mute);line-height:1.3}
+.thread .k{padding:0 .35rem;border-radius:999px;border:1px solid currentColor;font-size:.62rem}
+.thread .k-photo{color:var(--green)}.thread .k-req{color:var(--link)}
+.thread .ok{color:var(--green)}
+.thread p{margin:.05rem 0 0;font-size:.93rem;white-space:pre-wrap;word-break:break-word;text-align:justify;text-align-last:right}
+.thread .pic{max-height:10rem;margin-top:.3rem}
+.card .more{margin-top:.35rem;font-size:.75rem;color:var(--link);text-decoration:underline;padding:.15rem 0}
+body[data-theme="maktabi"] .thread li.un::before{background:#8C2F1E;box-shadow:none}
