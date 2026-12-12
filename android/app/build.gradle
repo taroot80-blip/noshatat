@@ -11,8 +11,11 @@ android {
         applicationId 'com.almaateeq.shatat'
         minSdk 26
         targetSdk 36
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
+        // معرّفات AdMob من أسرار المستودع، وإلا فمعرّفات Google التجريبية
+        resValue 'string', 'admob_app', (System.getenv('ADMOB_APP') ?: 'ca-app-pub-3940256099942544~3347511713')
+        resValue 'string', 'admob_banner', (System.getenv('ADMOB_BANNER') ?: 'ca-app-pub-3940256099942544/9214589741')
     }
     signingConfigs {
         release {
@@ -33,4 +36,9 @@ android {
     bundle { language { enableSplit = false } }
     androidResources { noCompress += ['woff2'] }
     lint { abortOnError false; checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:24.4.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
 }

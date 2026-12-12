@@ -40,6 +40,8 @@ final class Bridge {
             JSONObject o = new JSONObject();
             o.put("granted", granted());
             o.put("mode", Prefs.mode(act));
+            o.put("theme", Prefs.theme(act));
+            o.put("fontScale", Prefs.fontScale(act));
             o.put("vip", Prefs.vip(act));
             Map<String, Integer> unread = Store.unreadByPkg();
 
@@ -147,6 +149,15 @@ final class Bridge {
         if ("remove".equals(st)) { Prefs.setState(act, pkg, null); Store.removePkg(pkg); }
         else Prefs.setState(act, pkg, st);
     }
+
+    @JavascriptInterface
+    public void setTheme(String t) {
+        Prefs.setTheme(act, t);
+        act.runOnUiThread(act::applyBars);
+    }
+
+    @JavascriptInterface
+    public void setFontScale(String v) { Prefs.setFontScale(act, v); }
 
     @JavascriptInterface
     public void setVip(String json) { Prefs.setVip(act, json); }

@@ -37,6 +37,14 @@ final class Prefs {
 
     static void setMode(Context c, String m) { sp(c).edit().putString("mode", m).apply(); }
 
+    static String theme(Context c) { return sp(c).getString("theme", "basma"); }
+
+    static void setTheme(Context c, String t) { sp(c).edit().putString("theme", t).apply(); }
+
+    static String fontScale(Context c) { return sp(c).getString("fontScale", "1"); }
+
+    static void setFontScale(Context c, String v) { sp(c).edit().putString("fontScale", v).apply(); }
+
     static JSONArray vip(Context c) {
         try { return new JSONArray(sp(c).getString("vip", "[]")); }
         catch (Exception e) { return new JSONArray(); }

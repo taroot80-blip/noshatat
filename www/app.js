@@ -39,8 +39,33 @@ function load() {
   try { S = JSON.parse(B.state()); } catch (e) {}
   try { F = JSON.parse(B.feed()); } catch (e) {}
 }
+const FS = [0.85, 0.92, 1, 1.1, 1.2, 1.32, 1.45];
+function applyFont() {
+  const v = Number(S.fontScale) || 1;
+  document.documentElement.style.setProperty("--fs", v);
+  $("#fsVal").textContent = new Intl.NumberFormat("ar", { style: "percent" }).format(v);
+}
+function stepFont(d) {
+  const cur = Number(S.fontScale) || 1;
+  let k = FS.findIndex(x => Math.abs(x - cur) < 0.01); if (k < 0) k = 2;
+  k = Math.max(0, Math.min(FS.length - 1, k + d));
+  S.fontScale = FS[k]; B.setFontScale(String(FS[k])); B.haptic(); applyFont();
+}
+$("#fsUp").addEventListener("click", () => stepFont(1));
+$("#fsDown").addEventListener("click", () => stepFont(-1));
+
+function applyTheme() {
+  const t = S.theme || "basma";
+  document.body.dataset.theme = t;
+  $$("#themes .theme").forEach(b => b.setAttribute("aria-checked", b.dataset.t === t));
+}
+$("#themes").addEventListener("click", e => {
+  const b = e.target.closest(".theme"); if (!b || b.dataset.t === S.theme) return;
+  S.theme = b.dataset.t; B.setTheme(S.theme); B.haptic(); applyTheme();
+});
+
 window.onShatat = function (resumed) {
-  load();
+  load(); applyTheme(); applyFont();
   renderTop(); renderKey(); renderPlats();
   if (view === "plats") renderMyPlats();
   if (replyOpen) pendingFeed = true; else renderFeed();
@@ -136,7 +161,7 @@ function card(i, isNew) {
   const acts = [];
   if (i.reply >= 0 && !i.replied) acts.push(`<button class="b gold" data-a="reply">رد</button>`);
   (i.actions || []).slice(0, 3).forEach(a => acts.push(`<button class="b sky" data-a="act" data-i="${a.i}">${esc(a.t)}</button>`));
-  acts.push(`<button class="b" data-a="open">فتح في ${esc(i.app)}</button>`);
+  acts.push(`<button class="b" data-a="open">فتح</button>`);
   return `<article class="card ${isNew ? "new" : ""} ${i.read ? "" : "unread"}" data-id="${i.id}">
     <img class="ic" src="${iconOf(i.pkg)}" alt="">
     <div class="body">
@@ -337,7 +362,7 @@ window.onShatat();
 function mockBridge() {
   const ic = c => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='10' fill='${c}'/></svg>`);
   const now = Date.now();
-  const st = { granted: true, mode: "gather", vip: ["أمي"],
+  const st = { granted: true, mode: "gather", theme: "basma", fontScale: 1, vip: ["أمي"],
     platforms: [
       { pkg: "com.whatsapp", name: "واتساب", icon: ic("#25D366"), state: "on", installed: true, unread: 3 },
       { pkg: "com.instagram.android", name: "إنستغرام", icon: ic("#E1306C"), state: "on", installed: true, unread: 1 },
@@ -355,7 +380,7 @@ function mockBridge() {
   ];
   return {
     state: () => JSON.stringify(st), feed: () => JSON.stringify(feed), sdk: () => 35,
-    setMode: m => st.mode = m, setVip: j => st.vip = JSON.parse(j), haptic() {}, markRead() {}, open() {}, openAccess() {}, openAppInfo() {},
+    setMode: m => st.mode = m, setTheme: t => st.theme = t, setFontScale: v => st.fontScale = Number(v), setVip: j => st.vip = JSON.parse(j), haptic() {}, markRead() {}, open() {}, openAccess() {}, openAppInfo() {},
     setPlatform(p, s) {
       const x = st.platforms.find(q => q.pkg === p);
       if (s === "remove") st.platforms = st.platforms.filter(q => q.pkg !== p);
