@@ -167,7 +167,7 @@ body[data-theme="maktabi"] .key{border-radius:var(--r)}
 .knob::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);transform:translateX(120%);animation:shine 3.6s 1s ease-in-out infinite}
 @keyframes glow{50%{filter:brightness(1.08)}}
 @keyframes shine{0%,60%{transform:translateX(120%)}100%{transform:translateX(-120%)}}
-.key-desc{margin:-.2rem .3rem .5rem;font-size:.75rem;color:var(--mute);transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.key-desc{margin:.1rem .3rem .5rem;text-align:center;font-size:.75rem;color:var(--mute);transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body[data-theme="maktabi"] .key-desc{color:#CBB99C}
 
 /* شريط المنصات والتصنيفات */
@@ -187,7 +187,7 @@ body[data-theme="maktabi"] .key-desc{color:#CBB99C}
 /* بطاقات الصندوق */
 .feed{display:flex;flex-direction:column;gap:.5rem}
 @media (min-width:900px){.feed{display:grid;grid-template-columns:1fr 1fr;align-items:start}}
-.card{position:relative;display:flex;gap:.6rem;padding:.6rem;border-radius:var(--r);background:var(--card);border:1px solid var(--card-bd);
+.card{position:relative;display:flex;flex-wrap:wrap;gap:.6rem;padding:.6rem;border-radius:var(--r);background:var(--card);border:1px solid var(--card-bd);
   box-shadow:var(--card-shadow);transition:transform .2s var(--ease-out),opacity .2s,border-color .3s;overflow:hidden}
 .card.new{animation:snap .55s var(--spring) both}
 .card.new::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(242,182,50,.28) 50%,transparent 70%);animation:sweep .9s .1s var(--ease-out) both}
@@ -211,10 +211,12 @@ body[data-theme="maktabi"] .key-desc{color:#CBB99C}
 .done{font-size:.78rem;color:var(--green);margin-top:.3rem}
 
 /* الأزرار في سطر واحد مستقيم: لا تلتف، ويُسحب السطر أفقيًا إن ضاق */
-.acts{display:flex;flex-wrap:nowrap;gap:.3rem;margin-top:.45rem;overflow-x:auto;scrollbar-width:none}
-.acts .b{flex:0 0 auto;height:1.95rem;padding:0 .65rem;border-radius:var(--r-s);font-size:.78rem;font-weight:500;white-space:nowrap;line-height:1;
+/* سطر الأزرار يمتد بعرض البطاقة كلها من حافتها اليمنى، والأزرار تتقاسمه فلا يخرج شيء عنها */
+.card > .acts,.card > .reply{flex:1 0 100%;margin-top:-.1rem}
+.acts{display:flex;flex-wrap:nowrap;gap:.3rem;margin-top:.45rem;overflow:hidden}
+.acts .b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;height:2rem;padding:0 .45rem;border-radius:var(--r-s);font-size:.78rem;font-weight:500;white-space:nowrap;line-height:1;
   background:var(--soft);border:1px solid var(--soft-bd);color:var(--ink);transition:transform .12s var(--ease-out),background .2s}
-.acts .b.gold{background:var(--accent-grad);color:var(--accent-ink);border-color:var(--accent);font-weight:700;box-shadow:var(--accent-edge);padding:0 .9rem}
+.acts .b.gold{background:var(--accent-grad);color:var(--accent-ink);border-color:var(--accent);font-weight:700;box-shadow:var(--accent-edge);flex-grow:1.4}
 .acts .b.red{color:var(--red);border-color:var(--red);background:transparent;opacity:.85}
 .acts .b.sky{color:var(--link);border-color:var(--link-bd);background:transparent}
 .acts .b:active,.btn:active,.pchip:active,.theme:active{transform:scale(.97)}

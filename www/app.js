@@ -6,7 +6,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const MODES = {
-  pass:   "تصل الإشعارات كما هي، ويجمعها شتات معها",
+  pass:   "تصل الإشعارات كما هي، ويجمعها شتات",
   gather: "تُرفع من الشريط وتبقى هنا وحدها",
   digest: "تُرفع، ويصلك إشعار واحد يعدّها",
   silent: "لا يمر إلا ما يصل من المستثنين",
@@ -162,7 +162,7 @@ function card(i, isNew) {
   if (i.reply >= 0 && !i.replied) acts.push(`<button class="b gold" data-a="reply">رد</button>`);
   (i.actions || []).slice(0, 3).forEach(a => acts.push(`<button class="b sky" data-a="act" data-i="${a.i}">${esc(a.t)}</button>`));
   acts.push(`<button class="b" data-a="open">فتح</button>`);
-  if (i.title) acts.push(`<button class="b red" data-a="block">حظر</button>`);
+  if (i.title) acts.push(`<button class="b red" data-a="block" aria-label="حظر هنا في شتات">حظر هنا</button>`);
   return `<article class="card ${isNew ? "new" : ""} ${i.read ? "" : "unread"}" data-id="${i.id}">
     <img class="ic" src="${iconOf(i.pkg)}" alt="">
     <div class="body">
@@ -171,8 +171,8 @@ function card(i, isNew) {
       ${i.text ? `<p class="txt" dir="auto">${esc(i.text)}</p>` : ""}
       ${i.picture ? `<img class="pic" src="${i.picture}" alt="صورة مرفقة" loading="lazy">` : ""}
       ${i.replied ? `<div class="done">أُرسل ردك ✓</div>` : ""}
-      <div class="acts">${acts.join("")}</div>
     </div>
+    <div class="acts">${acts.join("")}</div>
   </article>`;
 }
 
@@ -213,7 +213,7 @@ function openReply(c, id) {
   const f = document.createElement("form");
   f.className = "reply";
   f.innerHTML = `<input dir="auto" placeholder="اكتب ردك" enterkeyhint="send" aria-label="الرد"><button type="submit">إرسال</button>`;
-  $(".acts", c).after(f);
+  c.appendChild(f);
   const inp = $("input", f); inp.focus();
   f.addEventListener("submit", ev => {
     ev.preventDefault();
@@ -394,7 +394,7 @@ function mockBridge() {
     ],
     suggestions: [{ pkg: "org.telegram.messenger", name: "تليجرام", icon: ic("#29A9EB") }, { pkg: "com.twitter.android", name: "إكس", icon: ic("#111") }, { pkg: "com.facebook.katana", name: "فيسبوك", icon: ic("#1877F2") }] };
   let feed = [
-    { id: 5, pkg: "com.whatsapp", app: "واتساب", title: "مجموعة عائلة المعاتيق", text: "أبو حسين: الرحلة يوم الخميس بعد صلاة العصر إن شاء الله، من يحتاج توصيلة يكتب اسمه هنا", kind: "msg", time: now - 60e3, read: false, reply: 0, actions: [{ i: 1, t: "تمييز كمقروءة" }] },
+    { id: 5, pkg: "com.whatsapp", app: "واتساب", title: "مجموعة عائلة المعاتيق", text: "أبو حسين: الرحلة يوم الخميس بعد صلاة العصر إن شاء الله، من يحتاج توصيلة يكتب اسمه هنا", kind: "msg", time: now - 60e3, read: false, reply: 0, actions: [{ i: 1, t: "تمييز كمقروءة" }, { i: 2, t: "كتم" }] },
     { id: 4, pkg: "com.instagram.android", app: "إنستغرام", title: "إنستغرام", text: "طلب متابعة جديد من hasan.alsammak", kind: "req", time: now - 9 * 60e3, read: false, reply: -1, actions: [{ i: 0, t: "تأكيد" }, { i: 1, t: "حذف" }] },
     { id: 3, pkg: "com.snapchat.android", app: "سناب شات", title: "عباس", text: "أرسل لك لقطة", kind: "photo", time: now - 40 * 60e3, read: false, reply: -1, actions: [],
       picture: "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 160'><defs><linearGradient id='g' x2='0' y2='1'><stop offset='0' stop-color='#3a2a18'/><stop offset='1' stop-color='#14b8a6'/></linearGradient></defs><rect width='320' height='160' fill='url(#g)'/></svg>") },
