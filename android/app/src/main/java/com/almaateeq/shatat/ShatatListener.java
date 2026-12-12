@@ -75,6 +75,12 @@ public class ShatatListener extends NotificationListenerService {
             else title = sender;
         }
 
+        // محظور في شتات: يُرفع إشعاره ولا يدخل الصندوق
+        if (!title.isEmpty() && Prefs.isBlocked(this, pkg, title)) {
+            cancelNotification(sbn.getKey());
+            return;
+        }
+
         String mode = Prefs.mode(this);
         boolean hide = shouldHide(st, mode, title + " " + conv);
 

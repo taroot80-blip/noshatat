@@ -215,6 +215,7 @@ body[data-theme="maktabi"] .key-desc{color:#CBB99C}
 .acts .b{flex:0 0 auto;height:1.95rem;padding:0 .65rem;border-radius:var(--r-s);font-size:.78rem;font-weight:500;white-space:nowrap;line-height:1;
   background:var(--soft);border:1px solid var(--soft-bd);color:var(--ink);transition:transform .12s var(--ease-out),background .2s}
 .acts .b.gold{background:var(--accent-grad);color:var(--accent-ink);border-color:var(--accent);font-weight:700;box-shadow:var(--accent-edge);padding:0 .9rem}
+.acts .b.red{color:var(--red);border-color:var(--red);background:transparent;opacity:.85}
 .acts .b.sky{color:var(--link);border-color:var(--link-bd);background:transparent}
 .acts .b:active,.btn:active,.pchip:active,.theme:active{transform:scale(.97)}
 .reply{display:flex;gap:.3rem;margin-top:.45rem;animation:pop .3s var(--spring) both}
@@ -301,6 +302,9 @@ body[data-theme="maktabi"] .sheet-card{border-radius:var(--r) var(--r) 0 0}
 .toast{position:fixed;left:50%;bottom:4.6rem;z-index:30;transform:translate(-50%,20px) scale(.95);opacity:0;pointer-events:none;
   padding:.55rem .95rem;border-radius:var(--r);background:var(--toast);border:1px solid var(--accent);color:var(--toast-ink);font-size:.85rem;box-shadow:0 .6rem 1.8rem rgba(0,0,0,.35);
   transition:opacity .2s,transform .35s var(--spring);max-width:88%;text-align:center}
+#toastAct{margin-inline-start:.7rem;color:var(--accent);font-weight:700;text-decoration:underline;padding:.2rem .3rem}
+body[data-theme="maktabi"] #toastAct{color:#E6D5B3}
+.chip .ap{font-size:.7rem;color:var(--mute);margin-inline-start:.15rem}
 .toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
 
 @media (prefers-reduced-motion:reduce){

@@ -43,6 +43,12 @@ final class Bridge {
             o.put("theme", Prefs.theme(act));
             o.put("fontScale", Prefs.fontScale(act));
             o.put("vip", Prefs.vip(act));
+            JSONArray bl = Prefs.blocked(act);
+            for (int i = 0; i < bl.length(); i++) {
+                JSONObject b = bl.optJSONObject(i);
+                if (b != null) b.put("app", Util.label(act, b.optString("pkg")));
+            }
+            o.put("blocked", bl);
             Map<String, Integer> unread = Store.unreadByPkg();
 
             JSONArray plats = new JSONArray();
@@ -220,6 +226,19 @@ final class Bridge {
             pi.send();
         }
     }
+
+    /** حظر المرسل داخل شتات، ويُرجَع الاسم المحظور. */
+    @JavascriptInterface
+    public String block(long id) {
+        Store.Item it = Store.get(id);
+        if (it == null || it.title == null || it.title.isEmpty()) return "";
+        Prefs.setBlocked(act, it.pkg, it.title, true);
+        Store.removeSender(it.pkg, it.title);
+        return it.pkg + "\n" + it.title;
+    }
+
+    @JavascriptInterface
+    public void unblock(String pkg, String name) { Prefs.setBlocked(act, pkg, name, false); }
 
     @JavascriptInterface
     public void dismiss(long id) { Store.remove(id); }

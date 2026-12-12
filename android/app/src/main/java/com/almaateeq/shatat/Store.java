@@ -50,6 +50,8 @@ final class Store {
 
     static synchronized void removePkg(String pkg) { items.removeIf(i -> i.pkg.equals(pkg)); }
 
+    static synchronized void removeSender(String pkg, String title) { items.removeIf(i -> i.pkg.equals(pkg) && i.title.equals(title)); }
+
     static synchronized void clear() { items.clear(); }
 
     static synchronized void markRead() { for (Item i : items) i.read = true; }

@@ -91,6 +91,10 @@
     </form>
     <div id="vipList" class="chips"></div>
 
+    <h2 class="sec">المحظورون في شتات</h2>
+    <p class="lead">ما يصل منهم يُرفع من الشريط ولا يظهر في الصندوق. الحظر هنا لا يمس حساباتهم في المنصات نفسها.</p>
+    <div id="blockList" class="chips"></div>
+
     <h2 class="sec">الخصوصية</h2>
     <ul class="facts">
       <li>الرسائل تبقى في ذاكرة الهاتف المؤقتة ما دام شتات يعمل، ولا تُحفظ في ملف ولا تُرفع إلى أي مكان.</li>
@@ -120,7 +124,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status"><span id="toastTxt"></span><button id="toastAct" hidden></button></div>
 <script src="app.js"></script>
 </body>
 </html>

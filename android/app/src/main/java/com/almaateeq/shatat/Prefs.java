@@ -45,6 +45,34 @@ final class Prefs {
 
     static void setFontScale(Context c, String v) { sp(c).edit().putString("fontScale", v).apply(); }
 
+    /** المحظورون داخل شتات: [{pkg, name}] — لا يمس حساب المنصة نفسها. */
+    static JSONArray blocked(Context c) {
+        try { return new JSONArray(sp(c).getString("blocked", "[]")); }
+        catch (Exception e) { return new JSONArray(); }
+    }
+
+    static boolean isBlocked(Context c, String pkg, String name) {
+        JSONArray a = blocked(c);
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && pkg.equals(o.optString("pkg")) && name.equals(o.optString("name"))) return true;
+        }
+        return false;
+    }
+
+    static synchronized void setBlocked(Context c, String pkg, String name, boolean on) {
+        JSONArray a = blocked(c), out = new JSONArray();
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o == null || (pkg.equals(o.optString("pkg")) && name.equals(o.optString("name")))) continue;
+            out.put(o);
+        }
+        if (on) {
+            try { out.put(new JSONObject().put("pkg", pkg).put("name", name)); } catch (Exception ignored) {}
+        }
+        sp(c).edit().putString("blocked", out.toString()).apply();
+    }
+
     static JSONArray vip(Context c) {
         try { return new JSONArray(sp(c).getString("vip", "[]")); }
         catch (Exception e) { return new JSONArray(); }

@@ -162,6 +162,7 @@ function card(i, isNew) {
   if (i.reply >= 0 && !i.replied) acts.push(`<button class="b gold" data-a="reply">رد</button>`);
   (i.actions || []).slice(0, 3).forEach(a => acts.push(`<button class="b sky" data-a="act" data-i="${a.i}">${esc(a.t)}</button>`));
   acts.push(`<button class="b" data-a="open">فتح</button>`);
+  if (i.title) acts.push(`<button class="b red" data-a="block">حظر</button>`);
   return `<article class="card ${isNew ? "new" : ""} ${i.read ? "" : "unread"}" data-id="${i.id}">
     <img class="ic" src="${iconOf(i.pkg)}" alt="">
     <div class="body">
@@ -196,6 +197,14 @@ $("#feed").addEventListener("click", e => {
     setTimeout(() => { B.dismiss(id); F = F.filter(x => x.id !== id); renderFeed(true); renderTop(); }, 200);
   }
   else if (a === "reply") openReply(c, id);
+  else if (a === "block") {
+    const it = F.find(x => x.id === id); if (!it) return;
+    const r = B.block(id); if (!r) return;
+    const [pkg, name] = r.split("\n");
+    $$(".card").forEach(x => { const o = F.find(f => f.id === Number(x.dataset.id)); if (o && o.pkg === pkg && o.title === name) x.classList.add("out"); });
+    setTimeout(() => { load(); renderFeed(true); renderTop(); renderPlats(); }, 220);
+    toast(`حُظر «${name}» في شتات`, "تراجع", () => { B.unblock(pkg, name); load(); renderBlocked(); });
+  }
 });
 
 function openReply(c, id) {
@@ -329,7 +338,7 @@ function go(v) {
   view = v;
   $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   if (v === "plats") renderMyPlats();
-  if (v === "set") renderVip();
+  if (v === "set") { renderVip(); renderBlocked(); }
   if (v === "inbox") setTimeout(() => B.markRead(), 1500);
 }
 $("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { B.haptic(); go(b.dataset.v); } });
@@ -346,11 +355,25 @@ window.shatatBack = function () {
   return false;
 };
 
-let tt;
-function toast(t) {
-  const el = $("#toast"); el.textContent = t; el.classList.add("on");
-  clearTimeout(tt); tt = setTimeout(() => el.classList.remove("on"), 2400);
+let tt, toastFn = null;
+function toast(t, label, fn) {
+  const el = $("#toast"); $("#toastTxt").textContent = t;
+  const b = $("#toastAct"); b.hidden = !label; b.textContent = label || ""; toastFn = fn || null;
+  el.classList.add("on"); el.style.pointerEvents = label ? "auto" : "none";
+  clearTimeout(tt); tt = setTimeout(() => { el.classList.remove("on"); el.style.pointerEvents = "none"; }, label ? 4500 : 2400);
 }
+$("#toastAct").addEventListener("click", () => { const f = toastFn; toastFn = null; $("#toast").classList.remove("on"); if (f) { f(); toast("رُفع الحظر"); } });
+
+function renderBlocked() {
+  const list = S.blocked || [];
+  $("#blockList").innerHTML = list.length ? list.map((b, k) => `<span class="chip">${esc(b.name)}<small class="ap">${esc(b.app || "")}</small><button data-k="${k}" aria-label="رفع الحظر عن ${esc(b.name)}">×</button></span>`).join("")
+    : `<p class="muted-note">لا أحد محظور.</p>`;
+}
+$("#blockList").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const it = (S.blocked || [])[Number(b.dataset.k)]; if (!it) return;
+  B.unblock(it.pkg, it.name); B.haptic(); load(); renderBlocked(); toast(`رُفع الحظر عن «${it.name}»`);
+});
 
 setInterval(() => { if (!replyOpen && view === "inbox") $$(".card time").forEach((t, k) => {
   const c = t.closest(".card"); const it = F.find(x => x.id === Number(c.dataset.id)); if (it) t.textContent = ago(it.time);
@@ -362,7 +385,7 @@ window.onShatat();
 function mockBridge() {
   const ic = c => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='10' fill='${c}'/></svg>`);
   const now = Date.now();
-  const st = { granted: true, mode: "gather", theme: "basma", fontScale: 1, vip: ["أمي"],
+  const st = { granted: true, mode: "gather", theme: "basma", fontScale: 1, blocked: [], vip: ["أمي"],
     platforms: [
       { pkg: "com.whatsapp", name: "واتساب", icon: ic("#25D366"), state: "on", installed: true, unread: 3 },
       { pkg: "com.instagram.android", name: "إنستغرام", icon: ic("#E1306C"), state: "on", installed: true, unread: 1 },
@@ -387,6 +410,8 @@ function mockBridge() {
       else if (x) x.state = s;
       else { const g = st.suggestions.find(q => q.pkg === p) || { pkg: p, name: p, icon: ic("#555") }; st.suggestions = st.suggestions.filter(q => q.pkg !== p); st.platforms.push({ ...g, state: s, installed: true, unread: 0 }); }
     },
+    block(id) { const it = feed.find(x => x.id === id); st.blocked.push({ pkg: it.pkg, name: it.title, app: it.app }); feed = feed.filter(x => !(x.pkg === it.pkg && x.title === it.title)); return it.pkg + "\n" + it.title; },
+    unblock(p, n) { st.blocked = st.blocked.filter(b => !(b.pkg === p && b.name === n)); },
     reply: () => "ok", action: () => "ok", dismiss: id => feed = feed.filter(x => x.id !== id), clearAll: () => feed = [],
     launcherApps: () => JSON.stringify([{ pkg: "com.discord", name: "ديسكورد", icon: ic("#5865F2") }, { pkg: "com.viber.voip", name: "فايبر", icon: ic("#7360F2") }]),
   };
