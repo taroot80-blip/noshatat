@@ -1,0 +1,2 @@
+-keepclassmembers class com.almaateeq.shatat.Bridge { @android.webkit.JavascriptInterface <methods>; }
+-keepattributes JavascriptInterface

@@ -1,0 +1,51 @@
+package com.almaateeq.shatat;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/** الإعدادات وحدها هي ما يُحفظ: المنصات وحالاتها، ووضع المفتاح، والمستثنون. لا رسائل. */
+final class Prefs {
+    static final String ON = "on", MUTE = "mute", OFF = "off";
+
+    private static SharedPreferences sp(Context c) {
+        return c.getSharedPreferences("shatat", Context.MODE_PRIVATE);
+    }
+
+    static JSONObject platforms(Context c) {
+        try { return new JSONObject(sp(c).getString("platforms", "{}")); }
+        catch (Exception e) { return new JSONObject(); }
+    }
+
+    /** حالة المنصة: on أو mute أو off، أو null إن لم تُضف. */
+    static String state(Context c, String pkg) {
+        String s = platforms(c).optString(pkg, "");
+        return s.isEmpty() ? null : s;
+    }
+
+    static synchronized void setState(Context c, String pkg, String st) {
+        JSONObject o = platforms(c);
+        try {
+            if (st == null) o.remove(pkg); else o.put(pkg, st);
+        } catch (Exception ignored) {}
+        sp(c).edit().putString("platforms", o.toString()).apply();
+    }
+
+    static String mode(Context c) { return sp(c).getString("mode", "pass"); }
+
+    static void setMode(Context c, String m) { sp(c).edit().putString("mode", m).apply(); }
+
+    static JSONArray vip(Context c) {
+        try { return new JSONArray(sp(c).getString("vip", "[]")); }
+        catch (Exception e) { return new JSONArray(); }
+    }
+
+    static void setVip(Context c, String json) {
+        try { sp(c).edit().putString("vip", new JSONArray(json).toString()).apply(); }
+        catch (Exception ignored) {}
+    }
+
+    private Prefs() {}
+}

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>شتات</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="pattern"></div>
+  <i class="laser l1"></i><i class="laser l2"></i><i class="laser l3"></i>
+</div>
+
+<header class="top">
+  <div class="brand">
+    <h1>شتات</h1>
+    <p id="sub">كل ما يصلك من منصاتك في صندوق واحد</p>
+  </div>
+  <div class="live" id="live" title="حالة الاستقبال"><span></span><b id="liveTxt">متوقف</b></div>
+</header>
+
+<main>
+  <!-- الصندوق -->
+  <section id="v-inbox" class="view on" aria-label="الصندوق">
+    <div id="access" class="notice" hidden>
+      <h2>امنح شتات قراءة الإشعارات</h2>
+      <p>شتات لا يدخل حساباتك ولا يحفظ رسائلك. يقرأ الإشعارات التي تصل هاتفك من المنصات التي تضيفها أنت فقط.</p>
+      <button class="btn gold" id="grantBtn">فتح إذن الإشعارات</button>
+      <p class="hint" id="restrictHint" hidden>إن ظهر أن الإعداد «مقيّد»: افتح معلومات شتات، ثم القائمة ⋮ أعلى الصفحة، واختر «السماح بالإعدادات المقيدة»، ثم ارجع وامنح الإذن.</p>
+      <button class="btn ghost" id="infoBtn" hidden>فتح معلومات شتات</button>
+    </div>
+
+    <div class="key" id="key" role="radiogroup" aria-label="مفتاح الشتات">
+      <div class="key-head">
+        <span class="key-name">مفتاح الشتات</span>
+        <span class="key-desc" id="keyDesc"></span>
+      </div>
+      <div class="track" id="track">
+        <i class="knob" id="knob"></i>
+        <button role="radio" data-m="pass">تمرير</button>
+        <button role="radio" data-m="gather">تجميع</button>
+        <button role="radio" data-m="digest">تلخيص</button>
+        <button role="radio" data-m="silent">صمت</button>
+      </div>
+    </div>
+
+    <div class="plats" id="plats"></div>
+
+    <div class="filters" id="filters" role="tablist">
+      <button class="on" data-f="all">الكل</button>
+      <button data-f="msg">رسائل</button>
+      <button data-f="photo">صور</button>
+      <button data-f="req">طلبات</button>
+      <button data-f="alert">تنبيهات</button>
+    </div>
+
+    <div id="feed" class="feed" aria-live="polite"></div>
+  </section>
+
+  <!-- المنصات -->
+  <section id="v-plats" class="view" aria-label="المنصات">
+    <h2 class="sec">منصاتك في شتات</h2>
+    <p class="lead"><b>فعّال</b> يصل إلى الصندوق حسب المفتاح. <b>مكتوم</b> يصل إلى الصندوق ويُرفع إشعاره من الشريط. <b>موقوف</b> لا يستقبل شتات منه شيئًا.</p>
+    <div id="myPlats" class="list"></div>
+
+    <h2 class="sec" id="sugTitle">على هاتفك</h2>
+    <div id="sug" class="sug"></div>
+
+    <button class="btn wide" id="addOther">إضافة تطبيق آخر</button>
+  </section>
+
+  <!-- الإعدادات -->
+  <section id="v-set" class="view" aria-label="الإعدادات">
+    <h2 class="sec">المستثنون في وضع الصمت</h2>
+    <p class="lead">اكتب اسم الشخص أو المجموعة كما يظهر في الإشعار. ما يصل منهم يمر كالمعتاد حتى في الصمت.</p>
+    <form class="vipform" id="vipForm">
+      <input id="vipIn" maxlength="40" placeholder="مثال: أمي" autocomplete="off">
+      <button class="btn gold" type="submit">إضافة</button>
+    </form>
+    <div id="vipList" class="chips"></div>
+
+    <h2 class="sec">الخصوصية</h2>
+    <ul class="facts">
+      <li>الرسائل تبقى في ذاكرة الهاتف المؤقتة ما دام شتات يعمل، ولا تُحفظ في ملف ولا تُرفع إلى أي مكان.</li>
+      <li>شتات لا يغيّر إعدادات أي تطبيق. الإخفاء يرفع الإشعار من الشريط فقط بعد أن ينقله إلى الصندوق.</li>
+      <li>ما يُحفظ هو اختياراتك هنا: المنصات وحالاتها، ووضع المفتاح، والمستثنون.</li>
+    </ul>
+
+    <button class="btn wide" id="accessBtn2">إذن قراءة الإشعارات</button>
+    <button class="btn wide danger" id="clearBtn">تفريغ الصندوق الآن</button>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button class="on" data-v="inbox"><svg viewBox="0 0 24 24"><path d="M4 13h4.5a3.5 3.5 0 0 0 7 0H20M5 5h14l1 8v6H4v-6z"/></svg><span>الصندوق</span><em id="badge" hidden></em></button>
+  <button data-v="plats"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><path d="M17 14v6M14 17h6"/></svg><span>المنصات</span></button>
+  <button data-v="set"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>الإعدادات</span></button>
+</nav>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-label="إضافة تطبيق">
+    <div class="sheet-head">
+      <h2>إضافة تطبيق إلى شتات</h2>
+      <button class="x" id="sheetClose" aria-label="إغلاق">×</button>
+    </div>
+    <input id="appSearch" placeholder="ابحث باسم التطبيق" autocomplete="off">
+    <div id="appList" class="list scroll"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
