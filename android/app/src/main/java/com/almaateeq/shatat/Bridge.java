@@ -43,6 +43,7 @@ final class Bridge {
             o.put("theme", Prefs.theme(act));
             o.put("fontScale", Prefs.fontScale(act));
             o.put("view", Prefs.view(act));
+            o.put("consent", Prefs.consent(act));
             o.put("vip", Prefs.vip(act));
             JSONArray bl = Prefs.blocked(act);
             for (int i = 0; i < bl.length(); i++) {
@@ -161,6 +162,15 @@ final class Bridge {
     public void setTheme(String t) {
         Prefs.setTheme(act, t);
         act.runOnUiThread(act::applyBars);
+    }
+
+    @JavascriptInterface
+    public void setConsent(boolean v) { Prefs.setConsent(act, v); }
+
+    @JavascriptInterface
+    public void openUrl(String url) {
+        if (!url.startsWith("https://")) return;
+        act.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
     }
 
     @JavascriptInterface

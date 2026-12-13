@@ -344,3 +344,17 @@ body[data-theme="maktabi"] .fsrow output,body[data-theme="maktabi"] .fsrow butto
 .thread .pic{max-height:10rem;margin-top:.3rem}
 .card .more{margin-top:.35rem;font-size:.75rem;color:var(--link);text-decoration:underline;padding:.15rem 0}
 body[data-theme="maktabi"] .thread li.un::before{background:#8C2F1E;box-shadow:none}
+
+/* شاشة الإفصاح والموافقة */
+.consent{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;transition:opacity .25s}
+.consent.on{opacity:1}
+.consent-card{width:100%;max-width:30rem;max-height:92%;overflow-y:auto;background:var(--sheet);color:var(--ink);border:1px solid var(--accent);border-radius:var(--r);padding:1rem 1rem .9rem;box-shadow:0 1rem 3rem rgba(0,0,0,.5);transform:scale(.95);transition:transform .35s var(--spring)}
+.consent.on .consent-card{transform:none}
+.consent h2{margin:0 0 .4rem;font-family:var(--title);color:var(--accent);font-size:1.2rem}
+body[data-theme="maktabi"] .consent h2{color:#8C2F1E}
+.c-lead{margin:0 0 .5rem;font-size:.92rem;color:var(--mute)}
+.c-lead b,.c-list b{color:var(--ink)}
+.c-list{margin:0 0 .5rem;padding-inline-start:1.1rem;font-size:.9rem}
+.c-list li{margin-bottom:.4rem;text-align:justify;text-align-last:right}
+.c-link{color:var(--link);text-decoration:underline;font-size:.85rem;padding:.2rem 0}
+.consent .btn.wide{margin-top:.55rem}

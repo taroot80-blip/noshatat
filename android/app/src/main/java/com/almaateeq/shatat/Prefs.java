@@ -41,6 +41,10 @@ final class Prefs {
 
     static void setTheme(Context c, String t) { sp(c).edit().putString("theme", t).apply(); }
 
+    static boolean consent(Context c) { return sp(c).getBoolean("consent", false); }
+
+    static void setConsent(Context c, boolean v) { sp(c).edit().putBoolean("consent", v).apply(); }
+
     static String view(Context c) { return sp(c).getString("view", "single"); }
 
     static void setView(Context c, String v) { sp(c).edit().putString("view", v).apply(); }

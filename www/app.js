@@ -372,8 +372,18 @@ $("#vipList").addEventListener("click", e => {
   S.vip.splice(Number(b.dataset.k), 1);
   B.setVip(JSON.stringify(S.vip)); renderVip();
 });
-$("#grantBtn").addEventListener("click", () => B.openAccess());
-$("#accessBtn2").addEventListener("click", () => B.openAccess());
+/* الإفصاح والموافقة: لا يُفتح إذن الإشعارات قبل موافقة صريحة */
+const POLICY = "https://taroot80-blip.github.io/Dar-alemaam-alsadig/shatat/privacy.html";
+function askAccess() {
+  if (S.consent) { B.openAccess(); return; }
+  const c = $("#consent"); c.hidden = false; requestAnimationFrame(() => c.classList.add("on"));
+}
+function closeConsent() { const c = $("#consent"); c.classList.remove("on"); setTimeout(() => c.hidden = true, 300); }
+$("#cYes").addEventListener("click", () => { S.consent = true; B.setConsent(true); closeConsent(); B.openAccess(); });
+$("#cNo").addEventListener("click", () => { closeConsent(); toast("لا يعمل شتات دون هذا الإذن. تستطيع الموافقة متى شئت"); });
+$("#cPolicy").addEventListener("click", () => B.openUrl ? B.openUrl(POLICY) : window.open(POLICY));
+$("#grantBtn").addEventListener("click", askAccess);
+$("#accessBtn2").addEventListener("click", askAccess);
 $("#infoBtn").addEventListener("click", () => B.openAppInfo());
 $("#clearBtn").addEventListener("click", () => {
   B.clearAll(); F = []; renderFeed(true); renderTop(); renderPlats();
@@ -397,6 +407,7 @@ function go(v) {
 $("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { B.haptic(); go(b.dataset.v); } });
 
 window.shatatBack = function () {
+  if (!$("#consent").hidden) { closeConsent(); return true; }
   if (!$("#sheet").hidden) { closeSheet(); return true; }
   if (replyOpen) { closeReply(); return true; }
   if (view !== "inbox") { go("inbox"); return true; }
@@ -433,12 +444,13 @@ setInterval(() => { if (!replyOpen && view === "inbox") $$(".card time").forEach
 }); }, 30000);
 
 window.onShatat();
+if (!S.consent && !S.granted) setTimeout(askAccess, 600);
 
 /* ---------- نموذج تجريبي للمعاينة خارج التطبيق ---------- */
 function mockBridge() {
   const ic = c => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='10' fill='${c}'/></svg>`);
   const now = Date.now();
-  const st = { granted: true, mode: "gather", theme: "basma", fontScale: 1, blocked: [], view: "merge", vip: ["أمي"],
+  const st = { granted: false, consent: false, mode: "gather", theme: "basma", fontScale: 1, blocked: [], view: "merge", vip: ["أمي"],
     platforms: [
       { pkg: "com.whatsapp", name: "واتساب", icon: ic("#25D366"), state: "on", installed: true, unread: 3 },
       { pkg: "com.instagram.android", name: "إنستغرام", icon: ic("#E1306C"), state: "on", installed: true, unread: 1 },
@@ -459,7 +471,7 @@ function mockBridge() {
   ];
   return {
     state: () => JSON.stringify(st), feed: () => JSON.stringify(feed), sdk: () => 35,
-    setMode: m => st.mode = m, setTheme: t => st.theme = t, setFontScale: v => st.fontScale = Number(v), setView: v => st.view = v, setVip: j => st.vip = JSON.parse(j), haptic() {}, markRead() {}, open() {}, openAccess() {}, openAppInfo() {},
+    setMode: m => st.mode = m, setTheme: t => st.theme = t, setFontScale: v => st.fontScale = Number(v), setView: v => st.view = v, setConsent: v => st.consent = v, openUrl() {}, setVip: j => st.vip = JSON.parse(j), haptic() {}, markRead() {}, open() {}, openAccess() {}, openAppInfo() {},
     setPlatform(p, s) {
       const x = st.platforms.find(q => q.pkg === p);
       if (s === "remove") st.platforms = st.platforms.filter(q => q.pkg !== p);
