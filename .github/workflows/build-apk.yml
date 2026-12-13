@@ -42,6 +42,10 @@ jobs:
             echo "KIND=نسخة للتثبيت المباشر على الهاتف" >> "$GITHUB_ENV"
           fi
           cp app/build/outputs/apk/release/app-release.apk ../out/shatat.apk
+          if [ ! -f ../out/shatat.aab ]; then
+            PLAY_BUNDLE=1 gradle :app:bundleRelease --no-daemon
+            cp app/build/outputs/bundle/release/app-release.aab ../out/shatat-play-unsigned.aab
+          fi
           ls -la ../out
       - uses: actions/upload-artifact@v4
         with: { name: shatat-apk, path: out/ }

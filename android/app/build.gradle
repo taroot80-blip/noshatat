@@ -3,6 +3,8 @@ plugins { id 'com.android.application' }
 // مفتاح الرفع إلى Google Play يأتي من أسرار المستودع (KS_*).
 // وإن غاب، يُوقَّع بمفتاح التثبيت المباشر sideload.p12 حتى تُحدَّث النسخ فوق بعضها.
 def play = System.getenv('KS_PASSWORD') != null
+// PLAY_BUNDLE: حزمة Play بالمعرّفات الحقيقية تُعاد توقيعها بمفتاح الرفع خارج GitHub
+def playIds = play || System.getenv('PLAY_BUNDLE') != null
 
 android {
     namespace 'com.almaateeq.shatat'
@@ -14,8 +16,8 @@ android {
         versionCode 5
         versionName '1.4'
         // AdMob: نسخة Play (المبنية بمفتاح الرفع) بالمعرّفات الحقيقية، ونسخ التثبيت المباشر بمعرّفات Google التجريبية
-        resValue 'string', 'admob_app', play ? 'ca-app-pub-3387103384174605~2288036699' : 'ca-app-pub-3940256099942544~3347511713'
-        resValue 'string', 'admob_banner', play ? 'ca-app-pub-3387103384174605/5153359835' : 'ca-app-pub-3940256099942544/9214589741'
+        resValue 'string', 'admob_app', playIds ? 'ca-app-pub-3387103384174605~2288036699' : 'ca-app-pub-3940256099942544~3347511713'
+        resValue 'string', 'admob_banner', playIds ? 'ca-app-pub-3387103384174605/5153359835' : 'ca-app-pub-3940256099942544/9214589741'
     }
     signingConfigs {
         release {
