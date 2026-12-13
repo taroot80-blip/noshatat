@@ -13,9 +13,9 @@ android {
         targetSdk 36
         versionCode 5
         versionName '1.4'
-        // معرّفات AdMob من أسرار المستودع، وإلا فمعرّفات Google التجريبية
-        resValue 'string', 'admob_app', (System.getenv('ADMOB_APP') ?: 'ca-app-pub-3940256099942544~3347511713')
-        resValue 'string', 'admob_banner', (System.getenv('ADMOB_BANNER') ?: 'ca-app-pub-3940256099942544/9214589741')
+        // AdMob: نسخة Play (المبنية بمفتاح الرفع) بالمعرّفات الحقيقية، ونسخ التثبيت المباشر بمعرّفات Google التجريبية
+        resValue 'string', 'admob_app', play ? 'ca-app-pub-3387103384174605~2288036699' : 'ca-app-pub-3940256099942544~3347511713'
+        resValue 'string', 'admob_banner', play ? 'ca-app-pub-3387103384174605/5153359835' : 'ca-app-pub-3940256099942544/9214589741'
     }
     signingConfigs {
         release {
