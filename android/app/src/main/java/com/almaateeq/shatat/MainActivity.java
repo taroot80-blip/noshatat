@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        InAppUpdates.attach(this);
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.rgb(11, 8, 5)));
 
         root = new FrameLayout(this);
